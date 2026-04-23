@@ -91,4 +91,7 @@ Ao executar o programa, é possível observar:
 
 ## 👨‍💻 Autor
 
-Trabalho prático da disciplina de Estruturas de Dados II
+Erick Felipe Santos da Silva, 
+Lucas Eduardo Mangabeira, 
+Kalvin Felix Alves Maia.
+
