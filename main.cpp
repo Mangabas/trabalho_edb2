@@ -1,13 +1,12 @@
 #include <iostream>
 #include <vector>
 #include <chrono>
-#include <algorithm> // Para std::swap e std::shuffle
-#include <random>    // Para geração de números aleatórios
+#include <algorithm> 
+#include <random>    
 
 using namespace std;
 using namespace std::chrono;
 
-// --- ESTRUTURAS E ALGORITMOS ---
 
 void insertionSort(vector<int>& v) { 
     int n = v.size(); 
@@ -56,19 +55,16 @@ int buscaBinaria(const vector<int>& v, int chave) {
     return -1; 
 }
 
-// --- FUNÇÕES AUXILIARES DE MEDIÇÃO ---
 
 void realizarAquecimento() {
     vector<int> dummy(1000, 42);
-    insertionSort(dummy); // Apenas para "acordar" o processador
+    insertionSort(dummy); 
 }
 
 int main() { 
-    // Requisito: entradas crescentes [cite: 12]
     vector<int> tamanhos = {5000, 10000, 15000, 20000}; 
-    int repeticoes = 50; // Aumentado para maior estabilidade estatística 
+    int repeticoes = 50; 
 
-    // Gerador de números aleatórios
     random_device rd;
     mt19937 g(rd());
 
@@ -77,17 +73,14 @@ int main() {
     for (int n : tamanhos) {
         cout << "--- Tamanho da entrada (N): " << n << " ---" << endl;
 
-        // Preparação dos dados
         vector<int> v_aleatorio(n);
         for (int i = 0; i < n; i++) v_aleatorio[i] = i;
         
-        // Para buscas: garantir que o elemento está no final (pior caso O(n)) [cite: 6]
         int chave_busca = n - 1; 
 
         long long tSeq = 0, tBin = 0, tInsert = 0, tQuick = 0;
 
         for (int r = 0; r < repeticoes; r++) {
-            // 1. Busca Sequencial (múltiplas repetições para medir)
             int resultado1 = 0;
             auto ini = high_resolution_clock::now();
             for (int k = 0; k < 1000; k++) {
@@ -96,7 +89,6 @@ int main() {
             tSeq += duration_cast<nanoseconds>(high_resolution_clock::now() - ini).count();
             volatile int dummy1 = resultado1;
 
-            // 2. Busca Binária (vetor DEVE estar ordenado!)
             vector<int> v_ordenado = v_aleatorio;
             sort(v_ordenado.begin(), v_ordenado.end());
             int resultado2 = 0;
@@ -107,14 +99,12 @@ int main() {
             tBin += duration_cast<nanoseconds>(high_resolution_clock::now() - ini).count();
             volatile int dummy2 = resultado2;
 
-            // 3. Insertion Sort (Pior caso: Decrescente) [cite: 6]
             vector<int> v_pior_caso = v_aleatorio;
             reverse(v_pior_caso.begin(), v_pior_caso.end());
             ini = high_resolution_clock::now();
             insertionSort(v_pior_caso);
             tInsert += duration_cast<nanoseconds>(high_resolution_clock::now() - ini).count();
 
-            // 4. Quick Sort (Caso Médio: Aleatório) 
             vector<int> v_quick = v_aleatorio;
             shuffle(v_quick.begin(), v_quick.end(), g);
             ini = high_resolution_clock::now();
@@ -122,7 +112,6 @@ int main() {
             tQuick += duration_cast<nanoseconds>(high_resolution_clock::now() - ini).count();
         }
 
-        // Exibição dos resultados médios (divindo por 1000 para compensar as repetições extra)
         cout << "Media Busca Sequencial: " << tSeq / (repeticoes * 1000) << " ns" << endl;
         cout << "Media Busca Binaria:    " << tBin / (repeticoes * 1000) << " ns" << endl;
         cout << "Media Insertion Sort:   " << tInsert / repeticoes << " ns" << endl;
