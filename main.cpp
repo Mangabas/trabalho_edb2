@@ -87,15 +87,25 @@ int main() {
         long long tSeq = 0, tBin = 0, tInsert = 0, tQuick = 0;
 
         for (int r = 0; r < repeticoes; r++) {
-            // 1. Busca Sequencial
+            // 1. Busca Sequencial (múltiplas repetições para medir)
+            int resultado1 = 0;
             auto ini = high_resolution_clock::now();
-            buscaSequencial(v_aleatorio, chave_busca);
+            for (int k = 0; k < 1000; k++) {
+                resultado1 += buscaSequencial(v_aleatorio, chave_busca);
+            }
             tSeq += duration_cast<nanoseconds>(high_resolution_clock::now() - ini).count();
+            volatile int dummy1 = resultado1;
 
-            // 2. Busca Binária
+            // 2. Busca Binária (vetor DEVE estar ordenado!)
+            vector<int> v_ordenado = v_aleatorio;
+            sort(v_ordenado.begin(), v_ordenado.end());
+            int resultado2 = 0;
             ini = high_resolution_clock::now();
-            buscaBinaria(v_aleatorio, chave_busca);
+            for (int k = 0; k < 1000; k++) {
+                resultado2 += buscaBinaria(v_ordenado, chave_busca);
+            }
             tBin += duration_cast<nanoseconds>(high_resolution_clock::now() - ini).count();
+            volatile int dummy2 = resultado2;
 
             // 3. Insertion Sort (Pior caso: Decrescente) [cite: 6]
             vector<int> v_pior_caso = v_aleatorio;
@@ -112,9 +122,9 @@ int main() {
             tQuick += duration_cast<nanoseconds>(high_resolution_clock::now() - ini).count();
         }
 
-        // Exibição dos resultados médios [cite: 13, 14]
-        cout << "Media Busca Sequencial: " << tSeq / repeticoes << " ns" << endl;
-        cout << "Media Busca Binaria:    " << tBin / repeticoes << " ns" << endl;
+        // Exibição dos resultados médios (divindo por 1000 para compensar as repetições extra)
+        cout << "Media Busca Sequencial: " << tSeq / (repeticoes * 1000) << " ns" << endl;
+        cout << "Media Busca Binaria:    " << tBin / (repeticoes * 1000) << " ns" << endl;
         cout << "Media Insertion Sort:   " << tInsert / repeticoes << " ns" << endl;
         cout << "Media Quick Sort:       " << tQuick / repeticoes << " ns" << endl;
         cout << "------------------------------------------\n" << endl;
